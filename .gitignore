@@ -1,0 +1,14 @@
+config.json
+config.json.tmp
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+blender/assets/
+blender/*.blend1
+
+# Your own home model (see docs/MAKE_3D_HOME.md): private, never committed
+ui/assets/apartment.glb
+blender/home.blend
+blender/home.blend1
+blender/build_home.py

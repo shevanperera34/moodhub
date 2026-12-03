@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14121a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MoodHub">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <title>MoodHub</title>
+</head>
+<body>
+  <header>
+    <h1>MoodHub</h1>
+    <div id="dots" class="dots" title="Device status"></div>
+  </header>
+
+  <main>
+    <!-- MODES -->
+    <section id="tab-modes" class="tab active">
+      <!-- full-screen 3D view; swipe the pager to preview modes, tap Start to switch -->
+      <div id="stage" class="stage">
+        <canvas id="scene3d"></canvas>
+        <div id="pager" class="pager" aria-label="Modes"></div>
+        <div id="pager-dots" class="pager-dots"></div>
+        <div class="stage-btns">
+          <button id="blinds-toggle" hidden>🪟 Open blinds</button>
+          <button id="walk-toggle" hidden>🚶 Walk</button>
+        </div>
+        <!-- fresh install, no 3D model yet: offer to make one -->
+        <div id="preview-cta" class="preview-cta" hidden>
+          <div class="pc-icon" aria-hidden="true">🏠</div>
+          <p class="pc-title">Want a preview of your setup?</p>
+          <p class="pc-sub">See your own home in 3D here, with your lights glowing in each mood.</p>
+          <button id="preview-open" class="primary">Show me how</button>
+        </div>
+        <div id="walk-stick" class="walk-stick" hidden><i></i></div>
+        <div id="walk-hint" class="walk-hint" hidden>Left thumb: walk · Right thumb: look</div>
+      </div>
+      <button id="panel-toggle" class="panel-toggle" aria-expanded="false">Panel ▾</button>
+      <!-- drop-down panel: floor plan + all modes as buttons -->
+      <div id="panel" class="panel">
+        <div class="house">
+          <div id="house"></div>
+          <div id="house-caption" class="house-cap">Pick a mode</div>
+        </div>
+        <div id="mode-grid" class="mode-grid"></div>
+      </div>
+    </section>
+
+    <!-- REMOTE -->
+    <section id="tab-remote" class="tab">
+      <div class="card">
+        <h2>Lights</h2>
+        <div class="chips" id="r-bulbs" aria-label="Which lights"></div>
+        <div class="seg" id="light-kind">
+          <button data-kind="color" class="on">Color</button>
+          <button data-kind="white">White</button>
+          <button data-kind="scene">Scene</button>
+        </div>
+        <div class="row" data-show="color">
+          <label>Color</label><input type="color" id="r-color" value="#ff8c28">
+        </div>
+        <div class="row" data-show="white">
+          <label>Warmth</label>
+          <input type="range" id="r-temp" min="2200" max="6500" step="100" value="2700">
+        </div>
+        <div class="row" data-show="scene">
+          <label>Scene</label><select id="r-scene"></select>
+        </div>
+        <div class="row">
+          <label>Brightness</label>
+          <input type="range" id="r-bright" min="10" max="100" value="60">
+        </div>
+        <div class="btns">
+          <button class="primary" id="r-apply">Apply</button>
+          <button id="r-off">Off</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>TV</h2>
+        <div class="row stack">
+          <input type="url" id="r-url" placeholder="Paste YouTube link">
+          <button class="primary" id="r-play">Play on TV</button>
+        </div>
+        <div class="pad">
+          <span></span><button data-key="up">▲</button><span></span>
+          <button data-key="left">◀</button><button data-key="ok">OK</button><button data-key="right">▶</button>
+          <span></span><button data-key="down">▼</button><span></span>
+        </div>
+        <div class="vol" aria-label="TV volume">
+          <button id="vol-down" aria-label="Volume down">−</button>
+          <div class="vol-read"><span>Volume</span><b id="vol-level">–</b></div>
+          <button id="vol-up" aria-label="Volume up">+</button>
+          <button id="vol-mute" class="vol-mute" aria-label="Mute">🔇 Mute</button>
+        </div>
+        <div class="keys">
+          <button data-key="back">↩ Back</button>
+          <button data-key="home">⌂ Home</button>
+          <button data-key="play_pause">⏯</button>
+          <button data-key="next">⏭</button>
+          <button data-key="wake">TV on</button>
+          <button data-key="sleep">TV off</button>
+        </div>
+      </div>
+
+      <div class="card" id="ac-card" hidden>
+        <h2>AC <small id="ac-room"></small></h2>
+        <div class="vol">
+          <button id="ac-down" aria-label="Cooler">−</button>
+          <div class="vol-read"><span id="ac-label">Set to</span><b id="ac-target">–</b></div>
+          <button id="ac-up" aria-label="Warmer">+</button>
+          <button id="ac-power" class="vol-mute">⏻ On</button>
+        </div>
+        <div class="seg" id="ac-mode">
+          <button data-acmode="cool">❄️ Cool</button><button data-acmode="heat">🔥 Heat</button>
+          <button data-acmode="fan">🌀 Fan</button><button data-acmode="dry">💧 Dry</button><button data-acmode="auto">Auto</button>
+        </div>
+        <div class="seg" id="ac-fan">
+          <button data-acfan="auto">Fan auto</button><button data-acfan="low">Low</button>
+          <button data-acfan="medium">Med</button><button data-acfan="high">High</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="tab-setup" class="tab">
+      <div class="card">
+        <h2>Bulbs</h2>
+        <div id="bulb-list"></div>
+        <div class="btns">
+          <button id="s-discover">🔍 Find bulbs</button>
+          <button id="s-add-bulb">+ Add by IP</button>
+        </div>
+        <div id="found"></div>
+      </div>
+
+      <div class="card">
+        <h2>Fire TV</h2>
+        <div class="row stack"><label>TV IP address</label><input id="s-tv-ip" inputmode="decimal" placeholder="192.168.1.60"></div>
+        <details>
+          <summary>Advanced</summary>
+          <div class="row stack"><label>YouTube app package</label><input id="s-tv-pkg"></div>
+          <div class="row stack"><label>adb path (blank = auto)</label><input id="s-tv-adb"></div>
+        </details>
+        <div class="btns"><button id="s-tv-connect">Save &amp; test TV</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Modes</h2>
+        <div id="mode-editors"></div>
+        <div class="btns"><button id="s-add-mode">+ New mode</button></div>
+      </div>
+
+      <div class="savebar"><button class="primary" id="s-save">Save setup</button></div>
+    </section>
+  </main>
+
+  <nav>
+    <button data-tab="modes" class="on">✨<span>Modes</span></button>
+    <button data-tab="remote">🎛<span>Remote</span></button>
+    <button data-tab="setup">⚙︎<span>Setup</span></button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- how to get a 3D preview of your own home -->
+  <div id="preview-sheet" class="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="ps-title">
+      <button id="preview-close" class="sheet-x" aria-label="Close">✕</button>
+      <h2 id="ps-title">Get a 3D preview of your home</h2>
+      <p class="mute">Your Claude can build it for you. You don't need to know 3D or code. It takes about 30 minutes, mostly waiting.</p>
+      <ol class="steps">
+        <li><b>Take a few photos</b> of each room you have smart lights in, or draw a quick floor plan on paper with rough sizes (like "living room about 4 × 5 m").</li>
+        <li><b>Open Claude Code</b> in your MoodHub folder, the same way you did when you set MoodHub up.</li>
+        <li><b>Copy this message</b>, paste it to Claude, and attach your photos or plan:</li>
+      </ol>
+      <div class="prompt">
+        <p id="preview-prompt">Make a 3D model of my home for MoodHub. Follow docs/MAKE_3D_HOME.md step by step and ask me anything you need. I've attached photos of my rooms. My lights are: [say where each light is, e.g. "a lamp by the couch", "ceiling light in the bedroom"]. My TV is: [where it is].</p>
+        <button id="preview-copy">Copy message</button>
+      </div>
+      <ol class="steps" start="4">
+        <li><b>Answer Claude's questions</b> while it works. It installs Blender (free 3D software), builds your rooms, puts your lights and TV in the right places, and saves the model.</li>
+        <li><b>Refresh this page.</b> Your home shows up here, and each mood lights it up.</li>
+      </ol>
+      <details>
+        <summary>Want more control?</summary>
+        <ul>
+          <li>The model is a normal Blender file saved as <code>blender/home.blend</code>. You can open it and change anything yourself.</li>
+          <li>After editing, export it with <code>blender -b blender/home.blend -P blender/export_glb.py</code>. The app loads <code>ui/assets/apartment.glb</code>.</li>
+          <li>Objects need a custom property <code>role</code> so the app knows what they are: <code>bulb</code> (plus <code>bulb</code> = the light's name in Setup), <code>tv_screen</code>, <code>glass</code>, <code>ceiling</code>, <code>blinds</code>, <code>curtain</code>.</li>
+          <li>The full guide is in <code>docs/MAKE_3D_HOME.md</code>.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+
+  <template id="tpl-mode-editor">
+    <details class="mode-ed">
+      <summary><span class="sw"></span><span class="t"></span></summary>
+      <div class="row"><label>Name</label><input data-f="name" maxlength="40"></div>
+      <div class="row"><label>Emoji</label><input data-f="emoji" maxlength="8" class="short"></div>
+      <h3>Lights</h3>
+      <div class="seg split">
+        <button type="button" data-split="same">All the same</button>
+        <button type="button" data-split="each">Each light</button>
+      </div>
+      <div class="light-eds"></div>
+      <h3>TV</h3>
+      <div class="row"><label>Action</label>
+        <select data-f="tv.action">
+          <option value="play">Play YouTube</option><option value="app">Open app</option>
+          <option value="stop">Close YouTube</option><option value="sleep">Turn TV off</option>
+          <option value="none">Do nothing</option>
+        </select></div>
+      <div class="row stack" data-tv="play"><label>YouTube link</label><input type="url" data-f="tv.url" placeholder="https://www.youtube.com/watch?v=…"></div>
+      <div class="row" data-tv="app"><label>App</label>
+        <select data-f="tv.app">
+          <option value="com.netflix.ninja">Netflix</option>
+          <option value="com.disney.disneyplus">Disney+</option>
+          <option value="ca.bellmedia.cravetv">Crave</option>
+          <option value="com.amazon.avod">Prime Video</option>
+          <option value="com.spotify.tv.android">Spotify</option>
+          <option value="com.amazon.firetv.youtube">YouTube</option>
+          <option value="org.smarttube.stable">SmartTube (YouTube, no ads)</option>
+        </select></div>
+      <div class="row" data-tv="play app"><label>Volume</label><input type="number" min="0" max="100" data-f="tv.volume" class="short" placeholder="keep"></div>
+      <h3>AC</h3>
+      <div class="row"><label>Action</label>
+        <select data-f="ac.action">
+          <option value="none">Do nothing</option><option value="set">Turn on and set</option><option value="off">Turn AC off</option>
+        </select></div>
+      <div class="row" data-ac="set"><label>Mode</label>
+        <select data-f="ac.mode">
+          <option value="cool">Cool</option><option value="heat">Heat</option><option value="fan">Fan</option>
+          <option value="dry">Dry</option><option value="auto">Auto</option>
+        </select></div>
+      <div class="row" data-ac="set"><label>Temperature °C</label><input type="number" min="16" max="30" step="0.5" data-f="ac.target" class="short"></div>
+      <div class="row" data-ac="set"><label>Fan</label>
+        <select data-f="ac.fan">
+          <option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+        </select></div>
+      <div class="btns"><button class="danger" data-act="del">Delete mode</button></div>
+    </details>
+  </template>
+
+  <template id="tpl-light-ed">
+    <div class="light-ed">
+      <div class="light-name"></div>
+      <div class="row"><label>Type</label>
+        <select data-l="kind">
+          <option value="color">Color</option><option value="white">White</option>
+          <option value="scene">WiZ scene</option><option value="off">Off</option>
+        </select></div>
+      <div class="row" data-when="color"><label>Color</label><input type="color" data-l="color"></div>
+      <div class="row" data-when="white"><label>Warmth</label><input type="range" min="2200" max="6500" step="100" data-l="temp"></div>
+      <div class="row" data-when="scene"><label>Scene</label><select data-l="scene"></select></div>
+      <div class="row" data-when="scene"><label>Speed</label><input type="range" min="10" max="200" data-l="speed"></div>
+      <div class="row" data-when="color white scene"><label>Brightness</label><input type="range" min="10" max="100" data-l="brightness"></div>
+    </div>
+  </template>
+
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <script src="config.js"></script>
+  <script src="house.js"></script>
+  <script src="app.js"></script>
+  <script type="module" src="scene3d.js"></script>
+</body>
+</html>
