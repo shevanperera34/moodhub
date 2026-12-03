@@ -4,4 +4,4 @@
 window.MOODHUB_API = "";
 
 // The 1-minute "how to use MoodHub" video (YouTube video ID or full link). "" hides the Guide buttons.
-window.MOODHUB_GUIDE = "";
+window.MOODHUB_GUIDE = "https://youtube.com/shorts/tH67bFFKW98";
