@@ -37,6 +37,7 @@
           <p class="pc-title">Want a preview of your setup?</p>
           <p class="pc-sub">See your own home in 3D here, with your lights glowing in each mood.</p>
           <button id="preview-open" class="primary">Show me how</button>
+          <button class="guide-link" data-guide hidden>▶ How MoodHub works (1 min)</button>
         </div>
         <div id="walk-stick" class="walk-stick" hidden><i></i></div>
         <div id="walk-hint" class="walk-hint" hidden>Left thumb: walk · Right thumb: look</div>
@@ -130,6 +131,7 @@
 
     <!-- SETUP -->
     <section id="tab-setup" class="tab">
+      <button class="guide-btn" data-guide hidden>▶ New here? Watch the 1-minute guide</button>
       <div class="card">
         <h2>Bulbs</h2>
         <div id="bulb-list"></div>
@@ -168,6 +170,16 @@
   </nav>
 
   <div id="toast" class="toast"></div>
+
+  <!-- the "how to use MoodHub" video (window.MOODHUB_GUIDE in config.js) -->
+  <div id="guide-sheet" class="sheet" hidden>
+    <div class="sheet-card guide-card" role="dialog" aria-modal="true" aria-label="How to use MoodHub">
+      <button id="guide-close" class="sheet-x" aria-label="Close">✕</button>
+      <h2>How MoodHub works</h2>
+      <div class="guide-frame"></div>
+      <p class="mute">Need more help? Ask your Claude: it can read this whole app and change it for you.</p>
+    </div>
+  </div>
 
   <!-- how to get a 3D preview of your own home -->
   <div id="preview-sheet" class="sheet" hidden>

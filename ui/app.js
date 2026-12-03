@@ -240,6 +240,29 @@ addEventListener("scene3d-missing", () => {
   $("#preview-cta").hidden = false;
   $("#panel-toggle").hidden = true;
 });
+// "How to use" video: shown only when config.js sets MOODHUB_GUIDE (a YouTube link or ID).
+const guideId = (() => {
+  const g = (window.MOODHUB_GUIDE || "").trim();
+  const m = g.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
+  return m ? m[1] : /^[\w-]{11}$/.test(g) ? g : "";
+})();
+const guideSheet = $("#guide-sheet");
+function closeGuide() { guideSheet.hidden = true; $(".guide-frame").innerHTML = ""; }  // stops playback
+$$("[data-guide]").forEach(b => {
+  b.hidden = !guideId;
+  b.addEventListener("click", () => {
+    if (!previewSheet.hidden) previewSheet.hidden = true;
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube-nocookie.com/embed/${guideId}?autoplay=1&rel=0&playsinline=1`;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+    f.title = "How MoodHub works";
+    $(".guide-frame").replaceChildren(f);
+    guideSheet.hidden = false;
+  });
+});
+$("#guide-close").addEventListener("click", closeGuide);
+guideSheet.addEventListener("click", e => { if (e.target === guideSheet) closeGuide(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !guideSheet.hidden) closeGuide(); });
 const previewSheet = $("#preview-sheet");
 $("#preview-open").addEventListener("click", () => { previewSheet.hidden = false; $("#preview-close").focus(); });
 $("#preview-close").addEventListener("click", () => { previewSheet.hidden = true; $("#preview-open").focus(); });
